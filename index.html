@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Virtual Gift Box 💖</title>
+    <style>
+        :root {
+            --primary-love: #ff4d6d;
+            --soft-white: #ffffff;
+            --text-dark: #3a2226;
+            --text-muted: #e0b3b9;
+            --card-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: url('image_20bad1.jpg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            transition: background 0.5s ease-in-out;
+        }
+
+        /* Floating Sparkles Background Layer */
+        .sparkle-particle {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.4);
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp 5s linear infinite;
+        }
+
+        /* --- FIXED SIDE STICKERS / CORNER DECORATIONS --- */
+        .side-sticker {
+            position: absolute;
+            font-size: 2.2rem;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.85;
+            animation: gentleSway 3s ease-in-out infinite alternate;
+        }
+        .sticker-tl { top: 80px; left: 30px; }
+        .sticker-tr { top: 80px; right: 30px; animation-delay: 0.5s; }
+        .sticker-bl { bottom: 40px; left: 30px; animation-delay: 1s; }
+        .sticker-br { bottom: 40px; right: 30px; animation-delay: 1.5s; }
+
+        /* Top Navigation Simulation Ribbon */
+        .nav-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            padding: 14px 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .nav-header span {
+            margin: 0 8px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .nav-header span.active-nav {
+            color: #fff;
+            border-bottom: 2px solid var(--primary-love);
+            padding-bottom: 2px;
+        }
+
+        /* Screen Presentation Blocks */
+        .page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+            height: 85vh;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .page.active {
+            display: flex;
+            animation: elegantFadeIn 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        .title-text {
+            font-size: 2.4rem;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            margin-bottom: 25px;
+            font-weight: 700;
+            line-height: 1.4;
+            font-family: Georgia, serif;
+        }
+
+        .sticker-img {
+            max-height: 200px;
+            width: auto;
+            margin-bottom: 25px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+        }
+
+        /* Interactive Buttons */
+        .btn-container {
+            display: flex;
+            gap: 50px;
+            margin-top: 20px;
+        }
+
+        .btn-yes {
+            font-size: 3rem;
+            color: var(--primary-love);
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-yes:hover { transform: scale(1.15); }
+
+        .btn-no {
+            font-size: 1.8rem;
+            color: #fff;
+            background: var(--primary-love);
+            border: none;
+            padding: 10px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .nav-arrow {
+            position: absolute;
+            bottom: 20px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(5px);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+        .nav-arrow:hover { background: var(--primary-love); border-color: var(--primary-love); }
+        .arrow-left { left: 40px; }
+        .arrow-right { right: 40px; }
+
+        /* ========================================== */
+        /* --- ELEGANT 3D GIFT BOX SYSTEM (PAGE 4) --- */
+        /* ========================================== */
+        .gift-box-wrapper {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+
+        .gift-lid {
+            position: absolute;
+            top: 0;
+            left: -5px;
+            width: 250px;
+            height: 50px;
+            background: #b61a33;
+            border-radius: 6px 6px 0 0;
+            z-index: 3;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .gift-body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 240px;
+            height: 195px;
+            background: #901022;
+            border-radius: 0 0 12px 12px;
+            z-index: 1;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .ribbon-v {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 100%;
+            background: #ffffff;
+            z-index: 2;
+        }
+
+        .bow {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+            transition: transform 0.8s ease;
+        }
+        .bow::before, .bow::after { content: '💝'; position: absolute; font-size: 2.5rem; top: -10px; }
+        .bow::before { left: -20px; transform: rotate(-20deg); }
+        .bow::after { right: -20px; transform: rotate(20deg); }
+
+        .gift-box-wrapper.opened .gift-lid, .gift-box-wrapper.opened .bow {
+            transform: translateY(-100px) rotate(-20deg); opacity: 0;
+        }
+
+        .click-open-text {
+            font-size: 0.9rem;
+            color: #fff;
+            margin-top: 30px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        /* =========================================== */
+        /* --- DASHBOARD CONTROL HUB MAP (PAGE 5) --- */
+        /* =========================================== */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .hub-item {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 25px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hub-item:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 77, 109, 0.25);
+            border-color: var(--primary-love);
+        }
+
+        .hub-icon { font-size: 2.2rem; margin-bottom: 8px; display: inline-block; }
+        .hub-title { font-size: 0.95rem; color: #fff; font-weight: 600; }
+
+        /* =========================================== */
+        /* --- INNER CONTENT CONTAINERS LAYOUTED --- */
+        /* =========================================== */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--text-dark);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            text-align: left;
+            font-family: 'Georgia', serif;
+            line-height: 1.8;
+        }
+
+        .polaroid-container { display: flex; gap: 20px; justify-content: center; margin-top: 15px; }
+        .polaroid {
+            background: white;
+            padding: 12px 12px 30px 12px;
+            box-shadow: var(--card-shadow);
+            border-radius: 4px;
+            width: 170px;
+            transform: rotate(-3deg);
+        }
+        .polaroid:nth-child(2) { transform: rotate(3deg); }
+        .polaroid img { width: 100%; height: 150px; object-fit: cover; }
+        .polaroid-caption { font-size: 0.8rem; color: #555; margin-top: 10px; text-align: center; font-family: monospace; font-weight: bold; }
+
+        /* ========================================================= */
+        /* --- BRAND NEW CUPCAKE & AVATAR CHARACTER (PAGE 10) ------ */
+        /* ========================================================= */
+        .cupcake-character-wrapper {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 20px auto 0 auto;
+            cursor: pointer;
+        }
+
+        .cupcake-body-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Framed Profile Spot Right Inside the Cupcake Base Face */
+        .cupcake-face-avatar {
+            position: absolute;
+            top: 77px;
+            left: 88px;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            background: #fff;
+        }
+
+        /* Virtual Candle Mounted Over the Strawberry Top */
+        .cupcake-candle {
+            position: absolute;
+            top: -20px;
+            left: 51%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 35px;
+            background: linear-gradient(to right, #fff, #ff4d6d);
+            border-radius: 3px;
+            z-index: 5;
+        }
+        .cupcake-flame {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 18px;
+            background: #ff9f43;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 12px #ff9f43;
+            animation: flicker 0.6s infinite alternate;
+        }
+        .cupcake-character-wrapper.blown .cupcake-flame { display: none; }
+
+        /* =========================================== */
+        /* --- REAL INTERACTIVE MUSIC SYSTEM --- */
+        /* =========================================== */
+        .playlist-container { display: flex; gap: 20px; width: 100%; max-width: 600px; margin-top: 15px; }
+        .music-card {
+            background: rgba(255,255,255,0.95);
+            color: var(--text-dark);
+            border-radius: 20px;
+            padding: 15px;
+            flex: 1;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+        .img-wrapper { position: relative; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; }
+        .music-card img { width: 100%; height: 100%; object-fit: cover; }
+        .music-card.playing img { animation: spinVinyl 4s linear infinite; border-radius: 50%; }
+        .song-title { font-weight: 700; margin-top: 12px; font-size: 1rem; }
+        .song-artist { font-size: 0.8rem; color: #777; margin-top: 2px; }
+
+        /* Animations */
+        @keyframes elegantFadeIn { from { opacity: 0; transform: scale(0.96) translateY(15px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes floatUp { 0% { transform: translateY(105vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.6; } 90% { opacity: 0.6; } 100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; } }
+        @keyframes gentleSway { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-8px) rotate(3deg); } }
+        @keyframes flicker { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.15); opacity: 0.8; } }
+        @keyframes spinVinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- Native Audio Tracks Hidden Anchors -->
+    <audio id="audioTrack1" src="song1.mp3" preload="auto" loop></audio>
+    <audio id="audioTrack2" src="song2.mp3" preload="auto" loop></audio>
+
+    <!-- Side Sticker Elements Frame -->
+    <div class="side-sticker sticker-tl">🌹</div>
+    <div class="side-sticker sticker-tr">✨</div>
+    <div class="side-sticker sticker-bl">🦋</div>
+    <div class="side-sticker sticker-br">🧸</div>
+
+    <!-- Upper Tab Header Navigation Indicators -->
+    <div class="nav-header">
+        <span id="nav1" class="active-nav">P1</span><span id="nav2">P2</span><span id="nav3">P3</span>
+        <span id="nav4">P4</span><span id="nav5">P5</span><span id="nav6">P6</span>
+        <span id="nav7">P7</span><span id="nav8">P8</span><span id="nav9">P9</span><span id="nav10">P10</span>
+    </div>
+
+    <!-- PAGE 1: READY SURVEY QUESTION -->
+    <div id="page1" class="page active">
+        <img src="shy-sticker.jpg" alt="Ready?" class="sticker-img">
+        <h1 class="title-text">Are you ready for the surprise?</h1>
+        <div class="btn-container">
+            <button class="btn-yes" onclick="goToPage(3)">yes ♡</button>
+            <button class="btn-no" onclick="goToPage(2)">NO!</button>
+        </div>
+    </div>
+
+    <!-- PAGE 2: REJECT OPTION JOKE HOOK -->
+    <div id="page2" class="page">
+        <img src="angry-duck.jpg" alt="Angry" class="sticker-img">
+        <h1 class="title-text" style="color: var(--primary-love);">HOW DARE YOU? 😤</h1>
+        <button class="btn-no" style="background: #4a4a4a;" onclick="goToPage(1)">Go Back 🏃‍♂️</button>
+    </div>
+
+    <!-- PAGE 3: INTRO APOLOGY DESCRIPTIVE HEADER -->
+    <div id="page3" class="page">
+        <img src="sending-love.jpg" alt="Love" class="sticker-img" style="max-height: 160px;">
+        <h1 class="title-text">I AM SORRY, I AM NOT NEAR YOU<br>BUT I AM SENDING YOU SOMETHING ❤️</h1>
+        <button class="nav-arrow arrow-right" onclick="goToPage(4)">➔</button>
+    </div>
+
+    <!-- PAGE 4: THE RED MYSTERY GIFT HUB BOX -->
+    <div id="page4" class="page">
+        <h1 class="title-text">Here's a gift box for you 🌸</h1>
+        <div class="gift-box-wrapper" id="giftBox" onclick="openVirtualGift()">
+            <div class="bow"></div>
+            <div class="gift-lid"><div class="ribbon-v"></div></div>
+            <div class="gift-body"><div class="ribbon-v"></div></div>
+        </div>
+        <p class="click-open-text">CLICK BOX TO OPEN</p>
+    </div>
+
+    <!-- PAGE 5: DASHBOARD TILES SELECTION OVERVIEW HUB -->
+    <div id="page5" class="page">
+        <h1 class="title-text">Tap inside to explore your gifts ✨</h1>
+        <div class="dashboard-grid">
+            <div class="hub-item" onclick="goToPage(6)"><div class="hub-icon">💌</div><div class="hub-title">Letter</div></div>
+            <div class="hub-item" onclick="goToPage(7)"><div class="hub-icon">📸</div><div class="hub-title">Memories</div></div>
+            <div class="hub-item" onclick="goToPage(8)"><div class="hub-icon">🌻</div><div class="hub-title">Sunflower</div></div>
+            <div class="hub-item" onclick="goToPage(9)"><div class="hub-icon">🎵</div><div class="hub-title">Playlist</div></div>
+            <div class="hub-item" style="grid-column: span 2; background: rgba(255, 77, 109, 0.15);" onclick="goToPage(10)">
+                <div class="hub-icon">🎂</div><div class="hub-title">Make a Wish!</div>
+            </div>
+        </div>
+    </div>
+
+     <!-- PAGE 6: ROMANTIC LETTER STATIONERY WRAP -->
+    <div id="page6" class="page">
+        <h1 class="title-text" style="margin-bottom: 15px; font-size: 2rem;">Happy Birthday, My Love 📝</h1>
+        
+        <div class="glass-card" style="max-height: 50vh; display: flex; flex-direction: column; padding: 30px; border-radius: 24px; background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(255, 255, 255, 0.4);">
+            
+            <!-- Inner Scroll Container (Hides native scrollbars for a clean look) -->
+            <div style="overflow-y: auto; flex-grow: 1; padding-right: 5px; scrollbar-width: none; -ms-overflow-style: none;">
+                <style>
+                    /* Hides scrollbar for Chrome, Safari and Opera */
+                    #page6 .glass-card div::-webkit-scrollbar { display: none; }
+                </style>
+                
+                <p>Happiest birthday bbg so today was the day jab ek cutie patootie was born and us wajh se hi aap merko mile hum sath sath hua mujhe aapko jaane ka mauka mila nhi to maybe who kehte na “saccha pyar“ shyad who mai kabhi experience hi nhi kr patii..</p>
+                
+                <p style="margin-top: 14px;">I still remember kii jab aapko mene pehli baar dekha tohh chand badaaaa honaa hawaye chalna ek ghnti ki awaz aana esa toh nhi hua but kuch toh tha ki merko aapko bht zyada dekhne ka mn kraa aap toh shuru mai bht kam hi bolte the itte zyada shy shy merko aap shuru se hi pasnd the pr kon confess kree rejection ka dar kisko nhi hota baaki khud pr toh pehle se hi yakeen tha ki ko tumse pyar kyu hi krega ab ese time pr ek acche khayal ke sath sath 10 bure khyal aate haii mai jo doosro ko itta gyan deti thi uski khud ki confess krne mai fat gyi kyuki movies sab mai toh yhi dikhaya jata hai ki pehla step toh ladka hi badayega..</p>
+                
+                <p style="margin-top: 14px;">Ab apni feelings ko kab tk hi chupati hints toh aapko dediya krti thii pr meri personality ki wajh se aapko yhi laga ki mai toh Mazak krri hongi or lage bhi kese naa meri harkate hi esi thii but fortunately aap bhi mere pyar mai pad hi gyee ofcourse meri baat hi kuch alg haii ab apni tareef kya hi kruu..</p>
+                
+                <p style="margin-top: 14px;">Phrr aaya who din jab aapne mere sath jaane ki zid krii umm shi batau mujhe toh pata tha kya hone wala haii prr prr actually ese situations mai meri bht gandi shkl bn jaati hai or meri bolti bnd hojati hai dekhoo hu toh mai bht macho types ki but mai toh aapke samne bheegi billi bn jaati thii.. halaki hum chale gye and usi din aapne mujhe who earrings dii desperation dekho aapki bndi kiii usi din soch liaa ki ek or piercing kraungi kyuki yeh toh ek alg jagh deserve krti haii us din sab ikdm bdya gya aap itne khush the jab mene aapko who msg likh kr dia humne us din proper hug bhi kraa mai aapko krne wali thi pr use pehle hi aapne merko krlia</p>
+                
+                <p style="margin-top: 14px;">But buttttttt ofcourse overthinker hu kuch gadbad na kru esa thodi ho skta haii pr aap toh ek no. ke cutie hoo aapne us din jo ek line boli ki aap sab kuch thik krdoge mene toh usi din soch lia mere baccho ke papa toh aap hi banogee mtlb mere baccho ke papa ke sath mere swami jii bhii.. pata hai aap sirf ek acche boyfriend hi nhi blki ek bht acche advisor, ek supporter.. or ek bht acche dost bhi hoo..</p>
+                
+                <p style="margin-top: 14px;">Mujhe nhi lgta ki mujhe aapse kuch baat chupani padegi kabhi ya yeh sochna padega ki aap merko judge kroge aap mtlb mere favourite ho mere favourite person // meri family cuz u do make me feel like home.. meri life mai bht saare moments hai jo ki mere liye bht special haii ya jin me mujhe sabse zyad special feel hua haii or usme see majority aapke sath bitaye hwe hi haii.. jo jo cheeze mene aapke sath experience ki haii ya who moments shyad hi mene kabhi socha hoga ki koi mere liye yeh sab krega..</p>
+                
+                <p style="margin-top: 14px;">Koi bhi perfect toh nhi hota but jab koi apni galtiyo ko thik krne ka try krta haii who sabse best cheez hotii hai kisi bhi insan ki.. and for u I will try ki jesi insan aapko pasnd haii mai who banne ka try krungii.. I want ki mai aapko wohh sab de sku joo aap deserve krte and for that mai khud ka better version banne ki koshish krungii kyuki aapke alawa or mujhe kisko hi impress krna haii</p>
+                
+                <p style="margin-top: 14px;">I promise kiii mai aapke acche time mai sath hu na hu pr aapke lowest mai zaroor sath rahungii mai aapko itta zyada comfortable feel krana chahti so that aapko kuch bolne ya apni feelings express krne se pehel kuch sochna na pade I promise kii jab aapko meri zarurat hogi toh mai aapke sath zaroor rahungi anyway possible… dekho ladai toh bht hoti haii or aapse ni krungi toh or kisse hi krungi but I prmise ki us ladai ke chakkar mai who haamre bht saare acche moments ko kabhi nhi bhoolungii..</p>
+                
+                <p style="margin-top: 14px;">I promise ki ki mere liye aapka pyar kabhi khtm nhi hone wala hai.. aap shyad mera pehla pyar na ho pr i promise aakhri zaroor hogee.. i promise ki aapki jagha koi nhi lega or le bhi nhi skta kyuki mujhe toh bas aap hi jhel skte hoo.. i promise mai aapko apna poora pyar dungiii.. i promise ki aapki subah or aapki din ka end merse hi hogaa mai hi aapko uthaungi or sulaungii..</p>
+                
+                <p style="margin-top: 14px;">Jese aapne kaha tha ki aap mere liye jaan dedoge toh who toh main hi kr skti kyuki meri jaan toha aap ho naaawww dekha cool bn gyi naa 😂 mazak krri bbg agr zarurat padegi toh who bhi dedungii pata hai aapke bina 1 ghnta kaatna mushkil hojata hai jab aap msg nhi krte ya baat nhi hoti toh esi life ke baare mai sochna jaha hum sath na ho who toh mere liyee bht bhayanak sa hojayega.. har ek insan ka dar hota haii jisse who sabse zyada khone se darta hai mere liye who mere parents or aap ho sach mai..</p>
+                
+                <p style="margin-top: 14px;">I think aapse milne ke baad meri koi hobby ya koi esi cheez jo hum krna pasnd krte who hogi aapko dekhna aapse baate krnaa aapki baate sunnaa I mean everything arounf u mujhe aapki har ek cheez pasnd haii aapki Khushi aapka gussa aapki excitement ya jab aap mujhe copy krne ki koshish krte aapka who cute sa dimpleee uske liye toh mai ek alg sa paragraph likhdu mujhe pehle dimples se esa koi obsession toh nhi tha pr who aapr itte zyaaada acche lgte hai ki mai kya hi batau aap jab bht zyada khush hote or kuch bhi bolne lg jaate who bhi mujhe kahi nak ahi pasnd toh bht haii..</p>
+                
+                <p style="margin-top: 14px;">Aapki bht sundr sii aankhe jinko mai ghnto ghnto bhar dekh sktii huuu.. aapki bht pyari si smileee jisko dekh kr mujhe andr se bht Khushi mehsoos hoti or sabse aachi lgti hai mujhe aapki pyari si awaz jo ki aapko toh patta nhi kyu nhi pasnd kuch awaze esi hoti hai jo mn ko bht zyada shanti deti hai jab hum bht zyada stressed hote yaa bht pareshan hotee mujhe tb who aapke voice notes aapki awaz sunna bht pasnd hai us time bas esa lgta jese aap mere pass ho or aap mere kaan mai kuch keh rhe hoo…</p>
+                
+                <p style="margin-top: 14px;">Umm bht zyada hiii filmy types lines I think if mai aapko kuch best cheez gift kr paati toh maii aapko apni aankhe deti so thaht aap de skte aap mere liye kitta zyada matter krte hoooo.. pata hai aapke is bday mere dimag mai bht mst si cheez thiii but is bar toh who cheez nhi kr paayi but next year pakka pakka who krungiii baaki mai is baar zyada nhi likh paayi but still bubu I miss u and love you so much I think isme bht mistakes honges who bhi sirf is word ke autocoreect ki wajh see but I know aap samjh jaaoge like u always do ❤️ILYSM</p>
+            </div>
+            
+        </div>
+        <button class="nav-arrow arrow-left" onclick="goToPage(5)">➔</button>
+    </div>
+
+    <!-- PAGE 7: PICTURE FRAME STACK GRID -->
+    <div id="page7" class="page">
+        <h1 class="title-text">cutie ki photus📸</h1>
+        <div class="polaroid-container">
+            <div class="polaroid"><img src="cutie.jpeg" alt="Us"><div class="polaroid-caption">cute baccha ♡</div></div>
+            <div class="polaroid"><img src="cutie1.jpeg" alt="Us"><div class="polaroid-caption">mwah✨</div></div>
+        </div>
+        <button class="nav-arrow arrow-left" onclick="goToPage(5)">➔</button>
+    </div>
+
+    <!-- PAGE 8: SUNFLOWER SLIDE SECTION -->
+    <div id="page8" class="page">
+        <img src="cat-sunflowerrr.png" alt="Sunflower" class="sticker-img" style="max-height: 220px;">
+        <h1 class="title-text" style="font-style: italic; font-size: 1.8rem;">"mere cute ke liye bht sare sunflowerssss❤️"</h1>
+        <button class="nav-arrow arrow-left" onclick="goToPage(5)">➔</button>
+    </div>
+
+    <!-- PAGE 9: INTERACTIVE PLAYING AUDIO PLATFORM -->
+    <div id="page9" class="page">
+        <h1 class="title-text">Songs That Remind Me of Us 🎵</h1>
+        <div class="playlist-container">
+            <div class="music-card" id="card1" onclick="togglePlay('audioTrack1', 'card1')">
+                <div class="img-wrapper"><img src="album1.jpg" alt="Cover"></div>
+                <div class="song-title">Meri Baanogi Kya</div><div class="song-artist">rito riba</div>
+            </div>
+            <div class="music-card" id="card2" onclick="togglePlay('audioTrack2', 'card2')">
+                <div class="img-wrapper"><img src="album2.jpg" alt="Cover"></div>
+                <div class="song-title">ishq bulava</div><div class="song-artist">sanam puri</div>
+            </div>
+        </div>
+        <button class="nav-arrow arrow-left" onclick="goToPage(5)">➔</button>
+    </div>
+
+    <!-- PAGE 10: INTERACTIVE CUPCAKE SECTION WITH CUSTOM AVATAR FRAME -->
+    <div id="page10" class="page">
+        <h1 class="title-text" id="cakeHeading">Make a Wish & Blow the Candle! 🎂</h1>
+        <div class="cupcake-character-wrapper" id="birthdayCake" onclick="blowCandle()">
+            <!-- Candle positioned beautifully on top of the strawberry -->
+            <div class="cupcake-candle"><div class="cupcake-flame"></div></div>
+            <!-- The character container base asset -->
+            <img src="image_2136b1.png" alt="Cupcake Character" class="cupcake-body-img">
+            <!-- 🌟 AVATAR TARGET LAYER: Replace 'his-photo.jpg' with your favorite portrait of him! -->
+            <img src="his-photo.jpg" alt="Birthday Boy" class="cupcake-face-avatar">
+        </div>
+        <button class="nav-arrow arrow-left" onclick="goToPage(5)">➔</button>
+    </div>
+
+    <script>
+        // Smooth adaptive dynamic background switcher
+        function goToPage(pageNum) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-header span').forEach(nav => nav.classList.remove('active-nav'));
+
+            const activePage = document.getElementById('page' + pageNum);
+            activePage.classList.add('active');
+            document.getElementById('nav' + pageNum).classList.add('active-nav');
+
+            document.body.className = ''; 
+
+            // Dynamic Custom Background Router 
+            if (pageNum === 1 || pageNum === 2 || pageNum === 3) {
+                // Intro screens use the base maroon texture
+                document.body.style.background = "url('image_20bad1.jpg') no-repeat center center fixed";
+            } 
+            else if (pageNum === 4 || pageNum === 5) {
+                // Gift box opening and Dashboard hub use default heart aura
+                document.body.style.background = "url('image_20bb07.png') no-repeat center center fixed";
+            } 
+            else if (pageNum === 6) {
+                // 💌 Page 6: Letter section uses the premium dark red heart aura aura
+                document.body.style.background = "url('image_2132af.png') no-repeat center center fixed";
+            } 
+            else if (pageNum === 7) {
+                // 📸 Page 7: Photo memories uses the vibrant pop-art nested hearts tunnel
+                document.body.style.background = "url('image_213365.jpg') no-repeat center center fixed";
+            } 
+            else if (pageNum === 8) {
+                document.body.style.background = "url('sunflower-bg.jpg') no-repeat center center fixed";
+            } 
+            else if (pageNum === 9) {
+                document.body.style.background = "url('playlist-bg.jpg') no-repeat center center fixed";
+            }
+            // 🎂 Page 10: Wish Cake page switches seamlessly to the clean base gradient layout
+            else if (pageNum === 10) {
+                document.body.style.background = "url('image_20bad1.jpg') no-repeat center center fixed";
+            }
+
+            document.body.style.backgroundSize = "cover";
+        }
+
+        function openVirtualGift() {
+            document.getElementById('giftBox').classList.add('opened');
+            setTimeout(() => { goToPage(5); }, 1100);
+        }
+
+        // Blow Candle Animation Trigger Function
+        function blowCandle() {
+            const cake = document.getElementById('birthdayCake');
+            if(!cake.classList.contains('blown')) {
+                cake.classList.add('blown');
+                document.getElementById('cakeHeading').innerHTML = "Happy Birthday To My Favorite Person! 🎉💝";
+                for (let i = 0; i < 40; i++) { setTimeout(createSparkleParticle, i * 50); }
+            }
+        }
+
+        function togglePlay(audioId, cardId) {
+            const targetAudio = document.getElementById(audioId);
+            const targetCard = document.getElementById(cardId);
+            const allAudios = [document.getElementById('audioTrack1'), document.getElementById('audioTrack2')];
+            const allCards = [document.getElementById('card1'), document.getElementById('card2')];
+
+            if (!targetAudio.paused) {
+                targetAudio.pause();
+                targetCard.classList.remove('playing');
+            } else {
+                allAudios.forEach(audio => audio.pause());
+                allCards.forEach(card => card.classList.remove('playing'));
+                targetAudio.play();
+                targetCard.classList.add('playing');
+            }
+        }
+
+        // Continuous Ambient Particle Generator
+        function createSparkleParticle() {
+            const particle = document.createElement('div');
+            particle.classList.add('sparkle-particle');
+            particle.innerHTML = ['✨', '✨', '🌸', '💖', '🎉'][Math.floor(Math.random() * 5)];
+            particle.style.left = Math.random() * 100 + "vw";
+            particle.style.animationDuration = (Math.random() * 2 + 3) + "s";
+            particle.style.fontSize = (Math.random() * 0.8 + 1) + "rem";
+            document.body.appendChild(particle);
+            setTimeout(() => { particle.remove(); }, 5000);
+        }
+        setInterval(createSparkleParticle, 500);
+    </script>
+</body>
+</html>
